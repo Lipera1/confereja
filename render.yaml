@@ -1,0 +1,13 @@
+# Blueprint de deploy no Render (plano gratuito, imagem Docker do projeto).
+# Banco SQLite em /tmp: os dados de demonstração são recriados pelo seed a cada início.
+services:
+  - type: web
+    name: confereja
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/saude
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////tmp/conferaja.db
+      - key: JWT_SECRET
+        generateValue: true
