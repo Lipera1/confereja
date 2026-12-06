@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5394">
+  <title>ConfereJá</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>ConfereJá</h1><span id="usuario"></span></header>
+
+  <main>
+    <!-- Tela 1: login e lista de conferências pendentes -->
+    <section id="tela-login" class="tela">
+      <h2>Entrar</h2>
+      <form id="form-login">
+        <label for="matricula">Matrícula</label>
+        <input id="matricula" inputmode="numeric" autocomplete="username" required>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+        <p id="erro-login" class="msg erro" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="tela-lista" class="tela" hidden>
+      <h2>Documentos para conferir</h2>
+      <ul id="lista-documentos"></ul>
+    </section>
+
+    <!-- Tela 2: conferência (funcionalidade central) -->
+    <section id="tela-conferencia" class="tela" hidden>
+      <h2 id="titulo-conferencia"></h2>
+      <label for="leitor">Bipe o código de barras</label>
+      <input id="leitor" autocomplete="off" inputmode="none" aria-describedby="alerta">
+      <!-- Tela 3: alertas e resultados (cor + ícone + texto + som) -->
+      <div id="alerta" class="alerta" role="status" aria-live="assertive"></div>
+      <table>
+        <thead><tr><th>Produto</th><th>Lido / Esperado</th></tr></thead>
+        <tbody id="itens"></tbody>
+      </table>
+      <div class="acoes">
+        <button id="btn-concluir">Concluir conferência</button>
+        <button id="btn-voltar" class="secundario">Voltar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
