@@ -20,10 +20,11 @@ jobs:
             echo "APP_URL não definida; nada a verificar."
             exit 0
           fi
-          inicio=$(date +%s%3N)
-          resposta=$(curl -fsS --retry 3 --retry-delay 20 --max-time 90 "$APP_URL/api/saude")
-          fim=$(date +%s%3N)
+          tempo=$(curl -fsS --retry 3 --retry-delay 20 --max-time 90 -o resposta.json -w '%{time_total}' "$APP_URL/api/saude")
+          resposta=$(cat resposta.json)
           echo "Resposta: $resposta"
-          echo "Tempo total: $((fim - inicio)) ms"
+          echo "Tempo de resposta: ${tempo} s"
           echo "$resposta" | grep -q '"ok"'
-          echo "### Status: UP ($((fim - inicio)) ms)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Status: UP" >> "$GITHUB_STEP_SUMMARY"
+          echo "URL verificada: $APP_URL/api/saude" >> "$GITHUB_STEP_SUMMARY"
+          echo "Resposta: $resposta | tempo: ${tempo} s | $(date -u '+%d/%m/%Y %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
