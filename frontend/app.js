@@ -110,6 +110,12 @@ function renderizar() {
   $("progresso").textContent = `${lidos} de ${total} unidades conferidas`;
   $("barra").value = lidos;
   $("barra").max = total;
+  // Ajuste da rodada 2: conferência concluída não aceita mais leituras
+  const concluida = c.status === "concluida";
+  $("leitor").disabled = concluida;
+  $("btn-concluir").disabled = concluida;
+  $("btn-voltar").textContent = concluida ? "Voltar para a lista de documentos" : "Voltar";
+  $("btn-voltar").classList.toggle("secundario", !concluida);
   $("itens").innerHTML = c.itens
     .map((i) => {
       const completo = i.lido >= i.esperado || i.excecao_aprovada;
@@ -126,10 +132,19 @@ $("leitor").addEventListener("keydown", async (e) => {
   const codigo = e.target.value.trim();
   e.target.value = "";
   if (!codigo) return;
-  const r = await api(`/conferencias/${conferenciaAtual.id_conferencia}/leituras`, {
-    method: "POST",
-    body: JSON.stringify({ codigo_barras: codigo }),
-  });
+  let r;
+  try {
+    r = await api(`/conferencias/${conferenciaAtual.id_conferencia}/leituras`, {
+      method: "POST",
+      body: JSON.stringify({ codigo_barras: codigo }),
+    });
+  } catch (err) {
+    // Ajuste da rodada 2: falha na leitura nunca fica silenciosa
+    const motivo = typeof err.corpo?.detail === "string" ? err.corpo.detail : "falha de comunicação";
+    alertar("aviso", `Leitura de ${codigo} não registrada: ${motivo}. Bipe novamente ou chame o supervisor.`);
+    focarLeitor();
+    return;
+  }
   const textos = {
     ok: `${nomeDoItem(codigo)} conferido`,
     fora_do_pedido: `Produto ${codigo} NÃO pertence a este documento. Separe-o e não envie.`,
@@ -148,6 +163,8 @@ $("btn-concluir").addEventListener("click", async () => {
     });
     renderizar();
     alertar("ok", "Conferência concluída e registrada na auditoria");
+    $("btn-voltar").focus();
+    return;
   } catch (err) {
     const d = err.corpo?.detail;
     if (typeof d === "object") {
